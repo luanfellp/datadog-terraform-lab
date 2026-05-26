@@ -2,7 +2,7 @@
 
 Laboratório prático de observabilidade e práticas SRE usando AWS, OpenTofu, Ansible, Docker, OpenTelemetry e Datadog.
 
-O objetivo do projeto é demonstrar um fluxo completo de provisionamento, configuração, deploy, instrumentação, monitoramento, SLO, dashboard operacional e resposta a incidente.
+O objetivo do projeto é demonstrar um fluxo completo de provisionamento, configuração, deploy, instrumentação, monitoramento, SLO, dashboard operacional.
 
 ### Dashboard SRE
 
