@@ -1,0 +1,29 @@
+---
+- name: Atualizar cache apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
+- name: Instalar pacotes base
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+      - git
+      - jq
+      - make
+      - python3-pip
+      - python3-venv
+    state: present
+  become: true
+
+- name: Criar diretorio do projeto
+  ansible.builtin.file:
+    path: "{{ project_dir }}"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+  become: true

@@ -1,0 +1,10 @@
+project_name: sre-lab
+project_dir: /opt/sre-lab
+
+dd_site: us5.datadoghq.com
+dd_env: lab
+dd_service: checkout-api
+dd_version: "1.0.0"
+
+docker_users:
+  - ubuntu

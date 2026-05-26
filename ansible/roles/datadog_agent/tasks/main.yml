@@ -1,0 +1,36 @@
+---
+- name: Validar se DD_API_KEY foi exportada
+  ansible.builtin.assert:
+    that:
+      - lookup('env', 'DD_API_KEY') | length > 0
+    fail_msg: "Exporte a API key antes: export DD_API_KEY='sua_api_key'"
+  delegate_to: localhost
+  run_once: true
+  become: false
+
+- name: Instalar e configurar Datadog Agent
+  ansible.builtin.import_role:
+    name: datadog.dd.agent
+  become: true
+  vars:
+    datadog_api_key: "{{ lookup('env', 'DD_API_KEY') }}"
+    datadog_site: "{{ dd_site }}"
+    datadog_config:
+      logs_enabled: true
+      process_config:
+        process_collection:
+          enabled: true
+      apm_config:
+        enabled: true
+        apm_non_local_traffic: true
+      otlp_config:
+        receiver:
+          protocols:
+            grpc:
+              endpoint: "0.0.0.0:4317"
+            http:
+              endpoint: "0.0.0.0:4318"
+      tags:
+        - "env:{{ dd_env }}"
+        - "service:{{ dd_service }}"
+        - "project:{{ project_name }}"

@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: ./app
+    container_name: checkout-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DD_SERVICE: "${DD_SERVICE}"
+      DD_ENV: "${DD_ENV}"
+      DD_VERSION: "${DD_VERSION}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://host.docker.internal:4318"
+    labels:
+      com.datadoghq.tags.service: "${DD_SERVICE}"
+      com.datadoghq.tags.env: "${DD_ENV}"
+      com.datadoghq.tags.version: "${DD_VERSION}"

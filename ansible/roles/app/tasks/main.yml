@@ -1,0 +1,55 @@
+---
+- name: Criar diretorio da aplicacao
+  ansible.builtin.file:
+    path: "{{ project_dir }}/app"
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: "0755"
+  become: true
+
+- name: Copiar aplicacao
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../app/"
+    dest: "{{ project_dir }}/app/"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Copiar docker-compose
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../docker-compose.yml"
+    dest: "{{ project_dir }}/docker-compose.yml"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0644"
+
+- name: Criar arquivo .env remoto
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ project_dir }}/.env"
+    owner: ubuntu
+    group: ubuntu
+    mode: "0600"
+
+- name: Subir aplicacao com Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ project_dir }}"
+    state: present
+    build: always
+    pull: missing
+  register: compose_result
+
+- name: Exibir resultado do Compose
+  ansible.builtin.debug:
+    var: compose_result
+
+- name: Aguardar API responder
+  ansible.builtin.uri:
+    url: "http://localhost:8000/health"
+    method: GET
+    status_code: 200
+  register: api_health
+  retries: 20
+  delay: 3
+  until: api_health.status == 200
